@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Fuel - Fuel Rush</title>
+  <style>
+    :root {
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --white: #ffffff;
+      --zinc-900: #18181b;
+      --zinc-700: #3f3f46;
+      --zinc-600: #52525b;
+      --card: rgba(255,255,255,0.95);
+      --shadow: 0 16px 40px rgba(0,0,0,0.14);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--zinc-900);
+      background: linear-gradient(to bottom, var(--red), var(--white), var(--blue));
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 320px 1fr;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #dc2626;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.05;
+    }
+
+    .subtext {
+      color: var(--zinc-600);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .stat.score { background: #fef2f2; }
+    .stat.best { background: #eff6ff; }
+
+    .stat-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stat.score .stat-label { color: #dc2626; }
+    .stat.best .stat-label { color: #1d4ed8; }
+
+    .stat-value {
+      margin-top: 8px;
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .info {
+      margin-top: 16px;
+      border-radius: 20px;
+      padding: 16px;
+      background: #fafafa;
+      color: var(--zinc-700);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .info strong {
+      color: var(--zinc-900);
+    }
+
+    .buttons {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .primary {
+      flex: 1;
+      background: var(--zinc-900);
+      color: white;
+    }
+
+    .secondary {
+      background: white;
+      border: 1px solid #d4d4d8;
+      color: var(--zinc-900);
+    }
+
+    .game-wrap {
+      padding: 12px;
+    }
+
+    .game-shell {
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    .game {
+      position: relative;
+      width: 100%;
+      height: 620px;
+      overflow: hidden;
+      border-radius: 26px;
+      background: linear-gradient(to bottom, #60a5fa, white, #f87171);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .lane-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 2px dashed rgba(255,255,255,0.75);
+    }
+
+    .item, .player {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 31px;
+      will-change: transform, top, left;
+    }
+
+    .player {
+      bottom: 40px;
+      transition: left 0.12s ease-out;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.7);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .overlay.dark {
+      background: rgba(0,0,0,0.58);
+    }
+
+    .overlay-card {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      max-width: 290px;
+    }
+
+    .overlay-card h2 {
+      margin: 0 0 10px;
+      font-size: 32px;
+    }
+
+    .mobile-controls {
+      display: none;
+      margin-top: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mobile-controls button {
+      padding: 18px;
+      font-size: 18px;
+      background: white;
+      border: 1px solid #d4d4d8;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--zinc-600);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .panel { padding: 20px; }
+      h1 { font-size: 30px; }
+      .game { height: 600px; }
+      .mobile-controls { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="panel">
+        <p class="eyebrow">Fresh Fuel</p>
+        <h1>Fuel Rush 🇺🇸</h1>
+        <div class="subtext">Catch healthy food and avoid junk.</div>
+
+        <div class="stats">
+          <div class="stat score">
+            <div class="stat-label">⚡ Score</div>
+            <div class="stat-value" id="score">0</div>
+          </div>
+          <div class="stat best">
+            <div class="stat-label">🏆 Best</div>
+            <div class="stat-value" id="best">0</div>
+          </div>
+        </div>
+
+        <div class="info">
+          <div><strong>Desktop:</strong> Arrow keys or A / D</div>
+          <div><strong>Mobile:</strong> Tap Left and Right</div>
+          <div><strong>Catch:</strong> 🌯 🥗</div>
+          <div><strong>Avoid:</strong> 🧁 🍰</div>
+          <div><strong>Lanes:</strong> 4</div>
+        </div>
+
+        <div class="buttons">
+          <button class="primary" id="playBtn">Play</button>
+          <button class="secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="game-wrap">
+        <div class="game-shell">
+          <div class="game" id="game">
+            <div class="overlay" id="startOverlay">
+              <div class="overlay-card">
+                <h2>Ready to Fuel Up?</h2>
+                <div class="subtext" style="margin-top:0;">Catch the good food.</div>
+              </div>
+            </div>
+
+            <div class="overlay dark" id="gameOverOverlay" style="display:none;">
+              <div class="overlay-card">
+                <h2>Game Over</h2>
+                <div class="subtext" id="finalScoreText" style="margin-top:0;">Score: 0</div>
+                <div style="margin-top:16px;">
+                  <button class="primary" id="playAgainBtn">Play Again</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mobile-controls">
+            <button id="leftBtn" aria-label="Move left">⬅ Left</button>
+            <button id="rightBtn" aria-label="Move right">Right ➡</button>
+          </div>
+
+          <div class="footer-note">Standalone HTML game file</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_GAME_WIDTH = 520;
+    const GAME_HEIGHT = 620;
+    const PLAYER_SIZE = 42;
+    const ITEM_SIZE = 40;
+    const LANE_COUNT = 4;
+    const INITIAL_SPEED = 4.2;
+    const STARTING_LANE = 1;
+    const PLAYER_Y = GAME_HEIGHT - 96;
+    const GOOD_EMOJIS = ["🥗", "🌯"];
+    const BAD_EMOJIS = ["🧁", "🍰"];
+
+    const gameEl = document.getElementById("game");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const playBtn = document.getElementById("playBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    const startOverlay = document.getElementById("startOverlay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const finalScoreText = document.getElementById("finalScoreText");
+
+    let started = false;
+    let gameOver = false;
+    let score = 0;
+    let best = Number(localStorage.getItem("fresh-fuel-best") || "0") || 0;
+    let lane = STARTING_LANE;
+    let items = [];
+    let animationId = null;
+    let lastSpawnAt = 0;
+    let lastFrameTime = 0;
+    let uid = 1;
+    let laneWidth = 0;
+
+    bestEl.textContent = String(best);
+
+    function getGameWidth() {
+      return Math.min(MAX_GAME_WIDTH, gameEl.clientWidth || MAX_GAME_WIDTH);
+    }
+
+    function getLaneWidth() {
+      return getGameWidth() / LANE_COUNT;
+    }
+
+    function laneX(laneIndex) {
+      return laneIndex * laneWidth + laneWidth / 2 - PLAYER_SIZE / 2;
+    }
+
+    function clampLane(nextLane) {
+      return Math.max(0, Math.min(LANE_COUNT - 1, nextLane));
+    }
+
+    function randomLane() {
+      return Math.floor(Math.random() * LANE_COUNT);
+    }
+
+    function freshItem() {
+      const good = Math.random() > 0.35;
+      const emojiPool = good ? GOOD_EMOJIS : BAD_EMOJIS;
+      return {
+        id: uid++,
+        lane: randomLane(),
+        y: -60,
+        type: good ? "good" : "bad",
+        emoji: emojiPool[Math.floor(Math.random() * emojiPool.length)]
+      };
+    }
+
+    function isColliding(item) {
+      return item.lane === lane && item.y + ITEM_SIZE > PLAYER_Y && item.y < PLAYER_Y + PLAYER_SIZE;
+    }
+
+    function updateBest() {
+      if (score > best) {
+        best = score;
+        localStorage.setItem("fresh-fuel-best", String(best));
+        bestEl.textContent = String(best);
+      }
+    }
+
+    function setScore(next) {
+      score = next;
+      scoreEl.textContent = String(score);
+      updateBest();
+    }
+
+    function clearRenderedItems() {
+      gameEl.querySelectorAll(".item, .player, .lane-divider").forEach((node) => node.remove());
+    }
+
+    function renderLaneDividers() {
+      for (let i = 1; i < LANE_COUNT; i++) {
+        const divider = document.createElement("div");
+        divider.className = "lane-divider";
+        divider.style.left = `${i * laneWidth}px`;
+        gameEl.appendChild(divider);
+      }
+    }
+
+    function renderItems() {
+      items.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.textContent = item.emoji;
+        el.style.left = `${laneX(item.lane)}px`;
+        el.style.top = `${item.y}px`;
+        gameEl.appendChild(el);
+      });
+    }
+
+    function renderPlayer() {
+      const player = document.createElement("div");
+      player.className = "player";
+      player.textContent = "🚚";
+      player.style.left = `${laneX(lane)}px`;
+      gameEl.appendChild(player);
+    }
+
+    function render() {
+      laneWidth = getLaneWidth();
+      clearRenderedItems();
+      renderLaneDividers();
+      renderItems();
+      renderPlayer();
+    }
+
+    function resetState() {
+      started = false;
+      gameOver = false;
+      setScore(0);
+      lane = STARTING_LANE;
+      items = [];
+      lastSpawnAt = 0;
+      lastFrameTime = 0;
+      startOverlay.style.display = "flex";
+      gameOverOverlay.style.display = "none";
+      render();
+      playBtn.textContent = "Play";
+    }
+
+    function startGame() {
+      started = true;
+      gameOver = false;
+      setScore(0);
+      lane = STARTING_LANE;
+      items = [];
+      lastSpawnAt = 0;
+      lastFrameTime = 0;
+      startOverlay.style.display = "none";
+      gameOverOverlay.style.display = "none";
+      playBtn.textContent = "Restart";
+      render();
+
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      gameOver = true;
+      started = false;
+      finalScoreText.textContent = `Score: ${score}`;
+      gameOverOverlay.style.display = "flex";
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+    }
+
+    function spawnIfNeeded(now) {
+      const spawnDelay = Math.max(550 - Math.floor(score / 4) * 40, 220);
+      if (!lastSpawnAt || now - lastSpawnAt >= spawnDelay) {
+        lastSpawnAt = now;
+        items.push(freshItem());
+      }
+    }
+
+    function moveItems(deltaFactor) {
+      const speed = INITIAL_SPEED + Math.min(score * 0.08, 5.5);
+      let nextScore = 0;
+      let hitBad = false;
+
+      items = items
+        .map((item) => ({ ...item, y: item.y + speed * deltaFactor }))
+        .filter((item) => {
+          if (isColliding(item)) {
+            if (item.type === "good") nextScore += 1;
+            else hitBad = true;
+            return false;
+          }
+          return item.y < GAME_HEIGHT + 60;
+        });
+
+      if (nextScore > 0) setScore(score + nextScore);
+      if (hitBad) endGame();
+    }
+
+    function gameLoop(timestamp) {
+      if (!started || gameOver) return;
+
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const delta = timestamp - lastFrameTime;
+      lastFrameTime = timestamp;
+      const deltaFactor = Math.min(delta / 16.67, 2);
+
+      spawnIfNeeded(timestamp);
+      moveItems(deltaFactor);
+      render();
+
+      if (!gameOver) {
+        animationId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function moveLeft() {
+      lane = clampLane(lane - 1);
+      render();
+    }
+
+    function moveRight() {
+      lane = clampLane(lane + 1);
+      render();
+    }
+
+    function handleKey(event) {
+      if (["ArrowLeft", "a", "A"].includes(event.key)) {
+        moveLeft();
+      } else if (["ArrowRight", "d", "D"].includes(event.key)) {
+        moveRight();
+      } else if (event.key === " " && !started) {
+        event.preventDefault();
+        startGame();
+      }
+    }
+
+    playBtn.addEventListener("click", startGame);
+    resetBtn.addEventListener("click", resetState);
+    playAgainBtn.addEventListener("click", startGame);
+    leftBtn.addEventListener("click", moveLeft);
+    rightBtn.addEventListener("click", moveRight);
+    document.addEventListener("keydown", handleKey);
+    window.addEventListener("resize", render);
+
+    resetState();
+  </script>
+</body>
+</html>
